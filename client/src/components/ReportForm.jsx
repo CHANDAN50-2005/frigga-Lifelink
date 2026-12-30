@@ -9,13 +9,18 @@ import {
   Loader2,
   Crosshair,
   ExternalLink,
+  Sparkles,
 } from 'lucide-react';
 import api, { resolveImageUrl } from '../services/api';
+import { useToast } from '../context/ToastContext';
 import { ITEM_CATEGORIES, CITY_COORDS, fadeUpVariant } from '../utils/constants';
 
 const ReportForm = ({ type = 'lost' }) => {
   const navigate = useNavigate();
+  const toast = useToast();
   const isLost = type === 'lost';
+  const [aiNote, setAiNote] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
 
   const [form, setForm] = useState({
     title: '',
@@ -101,6 +106,32 @@ const ReportForm = ({ type = 'lost' }) => {
     }
   };
 
+  const handleAiAssist = async () => {
+    if (!aiNote || aiNote.trim().length < 5) {
+      toast.error('Enter a brief note (at least 5 characters) for AI Assist.');
+      return;
+    }
+    setAiLoading(true);
+    try {
+      const { data } = await api.post('/ai/assist-report', { text: aiNote, type });
+      const s = data.data.suggestion;
+      setForm((prev) => ({
+        ...prev,
+        title: s.title || prev.title,
+        category: s.category || prev.category,
+        color: s.color || prev.color,
+        brand: s.brand || prev.brand,
+        description: s.description || prev.description,
+        verificationQuestion: s.verificationQuestion || prev.verificationQuestion,
+      }));
+      toast.success('AI auto-filled your report attributes!');
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'AI Assist failed.');
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -151,8 +182,10 @@ const ReportForm = ({ type = 'lost' }) => {
 
       const matchesCount = data.data.matchesFound || 0;
       if (matchesCount > 0) {
+        toast.success(`Report submitted! Found ${matchesCount} potential match(es).`);
         navigate('/matches');
       } else {
+        toast.success(`${isLost ? 'Lost' : 'Found'} item reported successfully!`);
         navigate('/my-reports');
       }
     } catch (err) {
@@ -188,6 +221,36 @@ const ReportForm = ({ type = 'lost' }) => {
           <span>{error}</span>
         </div>
       )}
+
+      {/* AI Smart Report Assistant */}
+      <div className="rounded-xl bg-gradient-to-r from-deep-indigo/10 via-soft-teal/10 to-deep-indigo/5 border border-deep-indigo/25 dark:border-dark-primary/30 p-4 space-y-2.5">
+        <div className="flex items-center gap-2 text-xs font-bold text-deep-indigo dark:text-dark-primary">
+          <Sparkles className="w-4 h-4" />
+          <span>AI Smart Report Assistant</span>
+        </div>
+        <div className="flex flex-col sm:flex-row gap-2">
+          <input
+            type="text"
+            value={aiNote}
+            onChange={(e) => setAiNote(e.target.value)}
+            placeholder={
+              isLost
+                ? 'e.g. Lost my matte black Sony headphones in a gray case near Indiranagar metro'
+                : 'e.g. Found a brown Fossil leather wallet near Koramangala coffee shop'
+            }
+            className="flex-1 px-3 py-2 rounded-DEFAULT text-sm bg-light-surface-container-lowest dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant"
+          />
+          <button
+            type="button"
+            onClick={handleAiAssist}
+            disabled={aiLoading}
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-DEFAULT text-xs font-semibold bg-deep-indigo hover:bg-indigo-700 disabled:opacity-60 text-white shrink-0"
+          >
+            {aiLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+            {aiLoading ? 'Analyzing...' : 'Auto-Fill with AI'}
+          </button>
+        </div>
+      </div>
 
       {duplicates.length > 0 && (
         <div className="p-4 rounded-lg bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container border border-amber-accent/40 space-y-3">

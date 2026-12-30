@@ -198,14 +198,43 @@ const PotentialMatchesPage = () => {
                   </div>
                 </div>
 
-                {/* Explanations */}
-                <div className="p-3.5 rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant space-y-2">
+                {/* Explanations & 6-Factor Breakdown */}
+                <div className="p-3.5 rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant space-y-3">
                   <p className="text-xs font-semibold">
                     Compared against your {isUserLostReporter ? 'lost' : 'found'} report:{' '}
                     <span className="text-deep-indigo dark:text-dark-primary">
                       {isUserLostReporter ? match.lostItem?.title : match.foundItem?.title}
                     </span>
                   </p>
+
+                  {match.breakdown && (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
+                      {[
+                        { label: 'Category', val: match.breakdown.category, max: 25 },
+                        { label: 'Item Name', val: match.breakdown.itemName, max: 20 },
+                        { label: 'Location', val: match.breakdown.locationProximity, max: 20 },
+                        { label: 'Color', val: match.breakdown.color, max: 15 },
+                        { label: 'Date', val: match.breakdown.dateProximity, max: 10 },
+                        { label: 'Description', val: match.breakdown.descriptionSimilarity, max: 10 },
+                      ].map((b) => (
+                        <div key={b.label} className="space-y-1">
+                          <div className="flex justify-between text-[10px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                            <span>{b.label}</span>
+                            <span>
+                              {b.val ?? 0}/{b.max}%
+                            </span>
+                          </div>
+                          <div className="h-1.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-gradient-to-r from-deep-indigo to-soft-teal"
+                              style={{ width: `${Math.min(100, ((b.val ?? 0) / b.max) * 100)}%` }}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
                   {match.matchedAttributes?.length > 0 && (
                     <div className="flex flex-wrap gap-1.5">
                       {match.matchedAttributes.map((attr) => (

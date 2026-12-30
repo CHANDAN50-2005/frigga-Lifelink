@@ -3,14 +3,17 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Edit3, Trash2, FilePlus2, X, Check } from 'lucide-react';
 import api from '../services/api';
+import { useToast } from '../context/ToastContext';
 import { ITEM_CATEGORIES, fadeUpVariant } from '../utils/constants';
 import ItemCard from '../components/ItemCard';
 import SkeletonCard from '../components/SkeletonCard';
 
 const MyReportsPage = () => {
+  const toast = useToast();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
   const [saving, setSaving] = useState(false);
 
   const loadReports = async () => {
@@ -29,13 +32,16 @@ const MyReportsPage = () => {
     loadReports();
   }, []);
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Delete this report permanently?')) return;
+  const confirmDelete = async () => {
+    if (!deletingId) return;
     try {
-      await api.delete(`/items/${id}`);
-      setItems((prev) => prev.filter((i) => i._id !== id));
+      await api.delete(`/items/${deletingId}`);
+      setItems((prev) => prev.filter((i) => i._id !== deletingId));
+      toast.success('Report deleted.');
     } catch (err) {
-      alert(err.response?.data?.message || 'Failed to delete report.');
+      toast.error(err.response?.data?.message || 'Failed to delete report.');
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -54,8 +60,9 @@ const MyReportsPage = () => {
       });
       setItems((prev) => prev.map((i) => (i._id === editing._id ? data.data.item : i)));
       setEditing(null);
+      toast.success('Report updated.');
     } catch (err) {
-      alert(err.response?.data?.message || 'Failed to update report.');
+      toast.error(err.response?.data?.message || 'Failed to update report.');
     } finally {
       setSaving(false);
     }
@@ -119,7 +126,7 @@ const MyReportsPage = () => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleDelete(item._id)}
+                    onClick={() => setDeletingId(item._id)}
                     title="Delete report"
                     className="p-2 rounded-DEFAULT border border-light-outline-variant dark:border-dark-outline-variant text-light-error dark:text-dark-error hover:bg-light-error-container dark:hover:bg-dark-error-container"
                   >
@@ -229,6 +236,33 @@ const MyReportsPage = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {/* Delete Confirmation Modal */}
+      {deletingId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-6 shadow-xl space-y-4">
+            <h2 className="font-headline text-lg font-bold">Delete Report?</h2>
+            <p className="text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              This action permanently removes this report and its associated matches.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeletingId(null)}
+                className="px-4 py-2 rounded-DEFAULT text-xs font-semibold border border-light-outline-variant dark:border-dark-outline-variant"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={confirmDelete}
+                className="px-4 py-2 rounded-DEFAULT text-xs font-semibold bg-light-error text-white"
+              >
+                Delete
+              </button>
+            </div>
           </div>
         </div>
       )}

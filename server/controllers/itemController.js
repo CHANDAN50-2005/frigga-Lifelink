@@ -242,6 +242,26 @@ const flagItem = asyncHandler(async (req, res) => {
   sendResponse(res, 200, null, 'Report flagged for administrator review');
 });
 
+const getPublicStats = asyncHandler(async (req, res) => {
+  const [activeReports, matchesFound, itemsReturned, recentFound] = await Promise.all([
+    Item.countDocuments({ status: { $in: ['active', 'matched', 'claimed'] } }),
+    Match.countDocuments(),
+    Item.countDocuments({ status: 'returned' }),
+    Item.find({ type: 'found', status: { $in: ['active', 'matched'] } })
+      .populate('reporter', 'name')
+      .sort({ createdAt: -1 })
+      .limit(3)
+      .lean(),
+  ]);
+
+  sendResponse(
+    res,
+    200,
+    { activeReports, matchesFound, itemsReturned, recentFound },
+    'Public stats fetched'
+  );
+});
+
 module.exports = {
   checkDuplicates,
   createItem,
@@ -251,4 +271,5 @@ module.exports = {
   updateItem,
   deleteItem,
   flagItem,
+  getPublicStats,
 };

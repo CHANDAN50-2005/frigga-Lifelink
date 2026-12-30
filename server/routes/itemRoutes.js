@@ -8,6 +8,7 @@ const {
   updateItem,
   deleteItem,
   flagItem,
+  getPublicStats,
 } = require('../controllers/itemController');
 const { protect, optionalAuth } = require('../middleware/authMiddleware');
 const { uploadItemImage } = require('../middleware/uploadMiddleware');
@@ -15,6 +16,7 @@ const { uploadItemImage } = require('../middleware/uploadMiddleware');
 const router = express.Router();
 
 router.get('/', optionalAuth, getItems);
+router.get('/public-stats', getPublicStats);
 router.get('/my-reports', protect, getMyItems);
 router.post('/check-duplicates', protect, checkDuplicates);
 router.post('/', protect, uploadItemImage.single('image'), createItem);

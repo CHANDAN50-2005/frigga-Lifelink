@@ -241,4 +241,22 @@ describe('LifeLink End-to-End API & Matching Engine Tests', () => {
     assert.equal(adminOk.status, 200);
     assert.ok(adminOk.body.data.stats.completedRecoveries >= 1);
   });
+
+  it('provides AI report assistance and live public stats', async () => {
+    const aiRes = await request(app)
+      .post('/api/ai/assist-report')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({
+        type: 'found',
+        text: 'Found a silver Apple MacBook charger near the cafe.',
+      });
+    assert.equal(aiRes.status, 200);
+    assert.equal(aiRes.body.data.suggestion.category, 'Electronics');
+    assert.equal(aiRes.body.data.suggestion.brand, 'Apple');
+    assert.ok(aiRes.body.data.suggestion.verificationQuestion.length > 5);
+
+    const statsRes = await request(app).get('/api/items/public-stats');
+    assert.equal(statsRes.status, 200);
+    assert.ok(typeof statsRes.body.data.itemsReturned === 'number');
+  });
 });

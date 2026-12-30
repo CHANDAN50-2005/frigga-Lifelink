@@ -5,6 +5,7 @@ const ApiError = require('../utils/ApiError');
 const sendResponse = require('../utils/ApiResponse');
 const asyncHandler = require('../utils/asyncHandler');
 const { createNotification } = require('../services/notificationService');
+const { computeClaimConfidenceHint } = require('../services/aiAssistantService');
 
 const submitClaim = asyncHandler(async (req, res) => {
   const { itemId, matchId, verificationAnswer, proofDetails } = req.body;
@@ -60,11 +61,17 @@ const getMyClaims = asyncHandler(async (req, res) => {
     .populate('finder', 'name city area')
     .sort({ createdAt: -1 });
 
-  const received = await Claim.find({ finder: req.user._id })
+  const receivedDocs = await Claim.find({ finder: req.user._id })
     .select('+verificationAnswer +proofDetails')
-    .populate('item', 'title category color city area date imageUrl type status')
+    .populate('item', 'title description brand category color city area date imageUrl type status')
     .populate('claimant', 'name city area')
     .sort({ createdAt: -1 });
+
+  const received = receivedDocs.map((doc) => {
+    const obj = doc.toObject();
+    obj.aiHint = computeClaimConfidenceHint(obj, obj.item);
+    return obj;
+  });
 
   sendResponse(res, 200, { submitted, received }, 'Claims fetched');
 });

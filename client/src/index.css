@@ -11,6 +11,53 @@
   }
 }
 
+@layer utilities {
+  .bg-grid-subtle {
+    background-image: radial-gradient(rgba(79, 70, 229, 0.08) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .dark .bg-grid-subtle {
+    background-image: radial-gradient(rgba(129, 140, 248, 0.09) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .glow-card {
+    box-shadow: 0 4px 24px -6px rgba(79, 70, 229, 0.12), 0 2px 10px -4px rgba(13, 148, 136, 0.08);
+  }
+  .dark .glow-card {
+    box-shadow: 0 4px 28px -6px rgba(79, 70, 229, 0.25), 0 0 0 1px rgba(129, 140, 248, 0.1);
+  }
+}
+
+@keyframes cursorRipple {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@keyframes cursorRippleInner {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+.animate-cursor-ripple {
+  animation: cursorRipple 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-cursor-ripple-inner {
+  animation: cursorRippleInner 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 .leaflet-container {
   z-index: 10;
   border-radius: 12px;

@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ShieldCheck, CheckCircle2, XCircle, Clock, Handshake } from 'lucide-react';
+import { ShieldCheck, CheckCircle2, XCircle, Clock, Handshake, Sparkles } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { fadeUpVariant, getStatusBadgeClass } from '../utils/constants';
 
 const ClaimsRecoveryPage = () => {
   const { user } = useAuth();
+  const toast = useToast();
   const [tab, setTab] = useState('received'); // 'received' | 'submitted' | 'recoveries'
   const [claims, setClaims] = useState({ received: [], submitted: [] });
   const [recoveries, setRecoveries] = useState([]);
@@ -30,21 +32,22 @@ const ClaimsRecoveryPage = () => {
   }, []);
 
   const handleUpdateClaimStatus = async (claimId, status) => {
-    const reviewerNotes = window.prompt(`Optional note for marking claim as ${status}:`) || '';
     try {
-      await api.patch(`/claims/${claimId}/status`, { status, reviewerNotes });
+      await api.patch(`/claims/${claimId}/status`, { status });
+      toast.success(`Claim marked as ${status}.`);
       await loadAll();
     } catch (err) {
-      alert(err.response?.data?.message || 'Failed to update claim.');
+      toast.error(err.response?.data?.message || 'Failed to update claim.');
     }
   };
 
   const handleConfirmRecovery = async (recoveryId) => {
     try {
       await api.patch(`/recoveries/${recoveryId}/confirm`, {});
+      toast.success('Recovery handover confirmation recorded!');
       await loadAll();
     } catch (err) {
-      alert(err.response?.data?.message || 'Failed to confirm recovery.');
+      toast.error(err.response?.data?.message || 'Failed to confirm recovery.');
     }
   };
 
@@ -110,10 +113,18 @@ const ClaimsRecoveryPage = () => {
                   </span>
                 </div>
 
-                <div className="p-3.5 rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-sm space-y-1">
-                  <p className="text-xs font-semibold text-deep-indigo dark:text-dark-primary">
-                    Private Verification Answer:
-                  </p>
+                <div className="p-3.5 rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant text-sm space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-semibold text-deep-indigo dark:text-dark-primary">
+                      Private Verification Answer:
+                    </p>
+                    {c.aiHint && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">
+                        <Sparkles className="w-3 h-3" />
+                        AI Hint: {c.aiHint.level}
+                      </span>
+                    )}
+                  </div>
                   <p>{c.verificationAnswer}</p>
                   {c.proofDetails && (
                     <p className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant pt-1">
