@@ -2,6 +2,28 @@
 
 **Tagline:** *Find What's Lost. Return What's Found.*
 
+## Screenshots
+
+### Item Details
+
+![LifeLink item details page with item information and map location](screenshots/Screenshot%202026-12-31%20101917.png)
+
+### Home Page
+
+![LifeLink home page in dark theme](screenshots/Screenshot%202026-12-31%20101941.png)
+
+### Admin Analytics Dashboard
+
+![LifeLink admin analytics dashboard](screenshots/Screenshot%202026-12-31%20102054.png)
+
+### Account Registration
+
+![LifeLink account registration page](screenshots/Screenshot%202026-12-31%20102240.png)
+
+### My Reports
+
+![LifeLink user reports page](screenshots/Screenshot%202026-12-31%20102943.png)
+
 LifeLink is a full-stack MERN community lost-and-found platform that connects people who have lost belongings with people who have found them using a weighted intelligent matching engine, privacy-first location discovery, secure ownership verification, private in-app messaging, and two-sided handover recovery.
 
 ---
