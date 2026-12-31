@@ -206,7 +206,7 @@ Scores are grouped as **Strong Match (85-100%)**, **Possible Match (65-84%)**, a
 
 ## 4. Application Architecture
 
-### System architecture
+## System architecture
 
 The architecture is organised into presentation, API, service, persistence, and external-assistance layers.
 
@@ -267,7 +267,7 @@ flowchart TB
     class GEMINI external
 ```
 
-### Matching and recovery lifecycle
+## Matching and recovery lifecycle
 
 ```mermaid
 flowchart TD
@@ -287,7 +287,7 @@ flowchart TD
 
 > **Animation note:** GitHub README files do not reliably support custom CSS animations. Mermaid diagrams provide interactive-looking, rendered architecture visuals, while actual motion can be added with an optimized GIF or short demo video hosted in the repository. Avoid embedding a non-existent GIF path; add one only after the animation asset has been created.
 
-### Main user workflow
+## Main user workflow
 
 ```mermaid
 flowchart TD
@@ -305,7 +305,7 @@ flowchart TD
     L --> N[Mark item returned]
 ```
 
-### Repository structure
+## Repository structure
 
 ```text
 Frigga-Lifelink/
@@ -427,6 +427,7 @@ cd server
 npm test
 ```
 
+
 ## 7. Screenshots
 
 The screenshots below show the public landing page, item details, registration, customer reports, and admin analytics. Select an image to view it at full size.
@@ -436,13 +437,13 @@ The screenshots below show the public landing page, item details, registration, 
 
 <table>
   <tr>
-    <td align="center"><a href="screenshots/Screenshot%202026-12-31%20101941.png"><img src="screenshots/Screenshot%202026-12-31%20101941.png" width="320" alt="LifeLink dark theme home page"></a><br><strong>Home page</strong></td>
-    <td align="center"><a href="screenshots/Screenshot%202026-12-31%20101917.png"><img src="screenshots/Screenshot%202026-12-31%20101917.png" width="320" alt="LifeLink item details with approximate map"></a><br><strong>Item details and map</strong></td>
-    <td align="center"><a href="screenshots/Screenshot%202026-12-31%20102054.png"><img src="screenshots/Screenshot%202026-12-31%20102054.png" width="320" alt="LifeLink admin analytics dashboard"></a><br><strong>Admin analytics</strong></td>
+    <td align="center"><a href="screenshots/Screenshot%202026-12-31%20101917.png"><img src="screenshots/Screenshot%202026-12-31%20101917.png" width="320" alt="LifeLink item details with approximate map"></a><br><strong>Home Page</strong></td>
+     <td align="center"><a href="screenshots/Screenshot%202026-12-31%20101941.png"><img src="screenshots/Screenshot%202026-12-31%20101941.png" width="320" alt="LifeLink dark theme home page"></a><br><strong>Admin Analytics</strong></td>
+    <td align="center"><a href="screenshots/Screenshot%202026-12-31%20102054.png"><img src="screenshots/Screenshot%202026-12-31%20102054.png" width="320" alt="LifeLink admin analytics dashboard"></a><br><strong>Registration</strong></td>
   </tr>
   <tr>
-    <td align="center"><a href="screenshots/Screenshot%202026-12-31%20102240.png"><img src="screenshots/Screenshot%202026-12-31%20102240.png" width="320" alt="LifeLink account registration page"></a><br><strong>Registration</strong></td>
-    <td align="center"><a href="screenshots/Screenshot%202026-12-31%20102943.png"><img src="screenshots/Screenshot%202026-12-31%20102943.png" width="320" alt="LifeLink customer My Reports page"></a><br><strong>My reports</strong></td>
+    <td align="center"><a href="screenshots/Screenshot%202026-12-31%20102240.png"><img src="screenshots/Screenshot%202026-12-31%20102240.png" width="320" alt="LifeLink account registration page"></a><br><strong>My Reports</strong></td>
+    <td align="center"><a href="screenshots/Screenshot%202026-12-31%20102943.png"><img src="screenshots/Screenshot%202026-12-31%20102943.png" width="320" alt="LifeLink customer My Reports page"></a><br><strong>Item details and map</strong></td>
   </tr>
 </table>
 
